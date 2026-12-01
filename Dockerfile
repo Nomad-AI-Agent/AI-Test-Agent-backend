@@ -1,3 +1,4 @@
+
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -8,10 +9,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
 
-# Keep dependency and browser installation in a cached layer so normal code
-# changes do not force Railway to redownload Chromium on every deploy.
 RUN pip install -r requirements.txt \
     && playwright install --with-deps chromium
 
